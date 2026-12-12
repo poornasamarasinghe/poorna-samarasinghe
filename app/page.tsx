@@ -200,6 +200,20 @@ const ScrollProgress = () => {
   );
 };
 
+const useIsMobile = () => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  return isMobile;
+};
+
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -210,64 +224,76 @@ const Header = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobileMenuOpen]);
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-gray-950/80 backdrop-blur-md border-b border-white/10 py-4'
-          : 'bg-transparent py-6'
-      }`}
-    >
-      <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
-        <motion.a
-          href="#about"
-          className="text-2xl font-bold font-[family-name:var(--font-outfit)] tracking-tighter"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, ease: EASE_OUT }}
-          whileHover={{ scale: 1.03 }}
-        >
-          <span className="text-white">Poorna</span>
-          <span className="text-indigo-400">.</span>
-        </motion.a>
-
-        <nav className="hidden md:flex gap-8 items-center" aria-label="Main navigation">
-          {NAV_ITEMS.map((item, i) => (
-            <motion.a
-              key={item.label}
-              href={item.href}
-              className="text-sm font-medium text-gray-300 hover:text-white transition-colors relative group"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: i * 0.08, ease: EASE_OUT }}
-            >
-              {item.label}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-500 transition-all duration-300 group-hover:w-full rounded-full" />
-            </motion.a>
-          ))}
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-[55] transition-all duration-300 ${
+          isScrolled || isMobileMenuOpen
+            ? 'bg-gray-950/85 backdrop-blur-md border-b border-white/10 py-4'
+            : 'bg-transparent py-5 sm:py-6'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <motion.a
-            href="#contact"
-            className="px-5 py-2 text-sm font-medium rounded-full bg-white text-gray-950 hover:bg-gray-200 transition-colors"
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.25, ease: EASE_OUT }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.96 }}
+            href="#about"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="text-2xl font-bold font-[family-name:var(--font-outfit)] tracking-tighter"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, ease: EASE_OUT }}
+            whileHover={{ scale: 1.03 }}
           >
-            Hire Me
+            <span className="text-white">Poorna</span>
+            <span className="text-indigo-400">.</span>
           </motion.a>
-        </nav>
 
-        <button
-          type="button"
-          className="md:hidden text-gray-300 hover:text-white p-2 z-50"
-          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={isMobileMenuOpen}
-        >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
+          <nav className="hidden md:flex gap-8 items-center" aria-label="Main navigation">
+            {NAV_ITEMS.map((item, i) => (
+              <motion.a
+                key={item.label}
+                href={item.href}
+                className="text-sm font-medium text-gray-300 hover:text-white transition-colors relative group"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: i * 0.08, ease: EASE_OUT }}
+              >
+                {item.label}
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-500 transition-all duration-300 group-hover:w-full rounded-full" />
+              </motion.a>
+            ))}
+            <motion.a
+              href="#contact"
+              className="px-5 py-2 text-sm font-medium rounded-full bg-white text-gray-950 hover:bg-gray-200 transition-colors"
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.25, ease: EASE_OUT }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.96 }}
+            >
+              Hire Me
+            </motion.a>
+          </nav>
+
+          <button
+            type="button"
+            className="md:hidden text-gray-300 hover:text-white p-2 -mr-2"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+      </header>
 
       <AnimatePresence>
         {isMobileMenuOpen && (
@@ -276,7 +302,7 @@ const Header = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.25, ease: EASE_OUT }}
-            className="md:hidden fixed inset-0 bg-gray-950/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8"
+            className="md:hidden fixed inset-0 z-50 bg-gray-950/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8 px-6"
           >
             {NAV_ITEMS.map((item, i) => (
               <motion.a
@@ -304,7 +330,7 @@ const Header = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 };
 
@@ -329,6 +355,7 @@ const heroItemVariants = {
 };
 
 const Hero = () => {
+  const isMobile = useIsMobile();
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -339,35 +366,39 @@ const Hero = () => {
     damping: 24,
   });
 
-  const portraitRotateX = useTransform(smoothScroll, [0, 1], [0, 20]);
-  const portraitRotateY = useTransform(smoothScroll, [0, 1], [0, -26]);
-  const portraitScale = useTransform(smoothScroll, [0, 1], [1, 0.88]);
-  const portraitY = useTransform(smoothScroll, [0, 1], [0, 72]);
-  const textRotateX = useTransform(smoothScroll, [0, 1], [0, 10]);
-  const textScale = useTransform(smoothScroll, [0, 1], [1, 0.94]);
-  const textOpacity = useTransform(smoothScroll, [0, 0.85], [1, 0.25]);
-  const badgeLeftY = useTransform(smoothScroll, [0, 1], [0, -45]);
-  const badgeRightY = useTransform(smoothScroll, [0, 1], [0, -68]);
+  const portraitRotateX = useTransform(smoothScroll, [0, 1], [0, isMobile ? 10 : 20]);
+  const portraitRotateY = useTransform(smoothScroll, [0, 1], [0, isMobile ? 0 : -26]);
+  const portraitScale = useTransform(smoothScroll, [0, 1], [1, isMobile ? 0.94 : 0.88]);
+  const portraitY = useTransform(smoothScroll, [0, 1], [0, isMobile ? 16 : 72]);
+  const textRotateX = useTransform(smoothScroll, [0, 1], [0, isMobile ? 0 : 10]);
+  const textScale = useTransform(smoothScroll, [0, 1], [1, isMobile ? 1 : 0.94]);
+  const textOpacity = useTransform(
+    smoothScroll,
+    [0, 0.65, 1],
+    [1, isMobile ? 1 : 0.65, isMobile ? 0.65 : 0.25]
+  );
+  const badgeLeftY = useTransform(smoothScroll, [0, 1], [0, isMobile ? -12 : -45]);
+  const badgeRightY = useTransform(smoothScroll, [0, 1], [0, isMobile ? -18 : -68]);
 
   return (
     <section
       ref={heroRef}
       id="about"
-      className="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden scroll-mt-20"
+      className="relative min-h-[100dvh] flex items-center pt-24 sm:pt-28 pb-14 sm:pb-20 overflow-hidden scroll-mt-20"
     >
       {/* Ambient background glow */}
       <motion.div
-        className="absolute top-1/4 -left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none"
+        className="absolute top-1/4 -left-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none"
         animate={{ scale: [1, 1.12, 1], opacity: [0.35, 0.55, 0.35] }}
         transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
-        className="absolute bottom-1/4 -right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-[120px] pointer-events-none"
+        className="absolute bottom-1/4 -right-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-purple-600/20 rounded-full blur-[120px] pointer-events-none"
         animate={{ scale: [1.1, 1, 1.1], opacity: [0.45, 0.3, 0.45] }}
         transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
       />
 
-      <div className="max-w-6xl mx-auto px-6 flex flex-col-reverse md:flex-row items-center gap-16 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col-reverse md:flex-row items-center gap-10 md:gap-16 relative z-10 w-full">
         <motion.div
           style={{
             transformPerspective: 1200,
@@ -382,7 +413,7 @@ const Hero = () => {
         >
           <motion.div
             variants={heroItemVariants}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 mb-6"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 mb-5 sm:mb-6"
           >
             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
             <span className="text-xs font-medium text-gray-300">
@@ -392,7 +423,7 @@ const Hero = () => {
 
           <motion.h1
             variants={heroItemVariants}
-            className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6 font-[family-name:var(--font-outfit)]"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-5 sm:mb-6 font-[family-name:var(--font-outfit)]"
           >
             Hi, I&apos;m{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
@@ -404,7 +435,7 @@ const Hero = () => {
 
           <motion.p
             variants={heroItemVariants}
-            className="text-lg md:text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto md:mx-0 mb-10 font-[family-name:var(--font-inter)]"
+            className="text-base sm:text-lg md:text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto md:mx-0 mb-8 sm:mb-10 font-[family-name:var(--font-inter)]"
           >
             I&apos;m a Computer Science undergraduate passionate about building
             modern, user-focused web applications. I turn ideas into scalable,
@@ -413,13 +444,13 @@ const Hero = () => {
 
           <motion.div
             variants={heroItemVariants}
-            className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start"
+            className="flex flex-col sm:flex-row gap-3.5 sm:gap-4 justify-center md:justify-start"
           >
             <motion.a
               href="#projects"
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.96 }}
-              className="inline-flex justify-center items-center gap-2 px-8 py-4 bg-white text-gray-950 rounded-full font-semibold hover:bg-gray-200 transition-colors"
+              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 px-7 py-3.5 sm:px-8 sm:py-4 bg-white text-gray-950 rounded-full font-semibold hover:bg-gray-200 transition-colors"
             >
               <Terminal size={18} />
               View Projects
@@ -428,7 +459,7 @@ const Hero = () => {
               href="#contact"
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.96 }}
-              className="inline-flex justify-center items-center gap-2 px-8 py-4 bg-white/5 text-white border border-white/10 rounded-full font-semibold hover:bg-white/10 transition-colors"
+              className="w-full sm:w-auto inline-flex justify-center items-center gap-2 px-7 py-3.5 sm:px-8 sm:py-4 bg-white/5 text-white border border-white/10 rounded-full font-semibold hover:bg-white/10 transition-colors"
             >
               <Mail size={18} />
               Get In Touch
@@ -437,7 +468,7 @@ const Hero = () => {
 
           <motion.div
             variants={heroItemVariants}
-            className="mt-12 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4 text-gray-400"
+            className="mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3.5 sm:gap-4 text-gray-400"
           >
             <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 shrink-0">
               Tech Stack
@@ -474,7 +505,7 @@ const Hero = () => {
               scale: portraitScale,
               y: portraitY,
             }}
-            className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96"
+            className="relative w-60 h-60 sm:w-80 sm:h-80 lg:w-96 lg:h-96"
           >
             <motion.div
               className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-3xl blur-2xl opacity-40"
@@ -495,13 +526,13 @@ const Hero = () => {
 
             <motion.div
               style={{ y: badgeLeftY }}
-              className="absolute -bottom-6 -left-6 bg-gray-900/90 border border-gray-800 p-4 rounded-2xl shadow-xl backdrop-blur-md"
+              className="absolute -bottom-4 left-2 sm:-bottom-6 sm:-left-6 bg-gray-900/90 border border-gray-800 px-3.5 py-2.5 sm:p-4 rounded-2xl shadow-xl backdrop-blur-md"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.6 }}
             >
-              <p className="text-xs text-gray-400">Focus</p>
-              <p className="text-lg font-bold text-white">Full-Stack</p>
+              <p className="text-[11px] sm:text-xs text-gray-400">Focus</p>
+              <p className="text-sm sm:text-lg font-bold text-white">Full-Stack</p>
             </motion.div>
 
             <motion.div
@@ -524,9 +555,11 @@ const Hero = () => {
 const ProjectCard = ({
   project,
   index,
+  isMobile,
 }: {
   project: Project;
   index: number;
+  isMobile: boolean;
 }) => {
   const cardRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
@@ -538,15 +571,33 @@ const ProjectCard = ({
     damping: 24,
   });
 
-  const rotateX = useTransform(smoothProgress, [0, 0.48, 1], [26, 0, -10]);
+  const rotateX = useTransform(
+    smoothProgress,
+    [0, 0.42, 1],
+    [isMobile ? 16 : 26, 0, isMobile ? -4 : -10]
+  );
   const rotateY = useTransform(
     smoothProgress,
-    [0, 0.48, 1],
-    [index % 2 === 0 ? -15 : 15, 0, index % 2 === 0 ? 5 : -5]
+    [0, 0.42, 1],
+    isMobile
+      ? [0, 0, 0]
+      : [index % 2 === 0 ? -15 : 15, 0, index % 2 === 0 ? 5 : -5]
   );
-  const scale = useTransform(smoothProgress, [0, 0.48, 1], [0.84, 1, 0.94]);
-  const opacity = useTransform(smoothProgress, [0, 0.42, 1], [0.25, 1, 0.55]);
-  const y = useTransform(smoothProgress, [0, 0.48, 1], [76, 0, -24]);
+  const scale = useTransform(
+    smoothProgress,
+    [0, 0.42, 1],
+    [isMobile ? 0.92 : 0.84, 1, isMobile ? 0.98 : 0.94]
+  );
+  const opacity = useTransform(
+    smoothProgress,
+    [0, 0.28, 0.85, 1],
+    [0.35, 1, 1, isMobile ? 0.85 : 0.55]
+  );
+  const y = useTransform(
+    smoothProgress,
+    [0, 0.42, 1],
+    [isMobile ? 40 : 76, 0, isMobile ? -8 : -24]
+  );
 
   const rawTiltX = useMotionValue(0);
   const rawTiltY = useMotionValue(0);
@@ -554,6 +605,7 @@ const ProjectCard = ({
   const tiltY = useSpring(rawTiltY, { stiffness: 220, damping: 22 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (isMobile) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
@@ -592,7 +644,7 @@ const ProjectCard = ({
         }}
         className="flex flex-col grow"
       >
-      <div className="relative overflow-hidden rounded-3xl bg-gray-900 mb-6 aspect-[4/3] border border-white/5 group-hover:border-indigo-500/30 transition-colors shadow-2xl shadow-black/40">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gray-900 mb-5 sm:mb-6 aspect-[4/3] border border-white/5 group-hover:border-indigo-500/30 transition-colors shadow-2xl shadow-black/40">
         <div className="absolute inset-0 bg-gray-900/20 group-hover:bg-transparent z-10 transition-colors" />
         <Image
           src={project.image}
@@ -602,14 +654,14 @@ const ProjectCard = ({
         />
         <div
           style={{ transform: 'translateZ(24px)' }}
-          className="absolute top-4 left-4 z-20"
+          className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20"
         >
           <span className="px-3 py-1 rounded-full bg-gray-950/75 backdrop-blur-md border border-white/10 text-[11px] font-medium text-gray-200">
             {project.category}
           </span>
         </div>
         {primaryHref && (
-          <div className="absolute inset-0 bg-gradient-to-t from-gray-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 flex items-end p-8">
+          <div className="hidden md:flex absolute inset-0 bg-gradient-to-t from-gray-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 items-end p-8">
             <a
               href={primaryHref}
               {...externalLinkProps(primaryHref)}
@@ -623,10 +675,10 @@ const ProjectCard = ({
       </div>
 
       <div className="flex flex-col grow">
-        <h3 className="text-2xl font-bold font-[family-name:var(--font-outfit)] text-white mb-2.5 group-hover:text-indigo-400 transition-colors">
+        <h3 className="text-xl sm:text-2xl font-bold font-[family-name:var(--font-outfit)] text-white mb-2 sm:mb-2.5 group-hover:text-indigo-400 transition-colors">
           {project.title}
         </h3>
-        <p className="text-gray-400 mb-5 leading-relaxed">
+        <p className="text-sm sm:text-base text-gray-400 mb-4 sm:mb-5 leading-relaxed">
           {project.description}
         </p>
 
@@ -647,7 +699,7 @@ const ProjectCard = ({
               <a
                 href={project.liveUrl}
                 {...externalLinkProps(project.liveUrl)}
-                className="group/btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-gray-950 hover:bg-gray-200 text-xs font-semibold transition-colors"
+                className="group/btn inline-flex items-center gap-1.5 px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-full bg-white text-gray-950 hover:bg-gray-200 text-xs font-semibold transition-colors"
               >
                 <ExternalLink size={13} />
                 <span>Live Site</span>
@@ -662,7 +714,7 @@ const ProjectCard = ({
                 key={repo.label}
                 href={repo.href}
                 {...externalLinkProps(repo.href)}
-                className="group/btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 hover:bg-indigo-500/20 hover:text-white text-xs font-medium transition-colors"
+                className="group/btn inline-flex items-center gap-1.5 px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 hover:bg-indigo-500/20 hover:text-white text-xs font-medium transition-colors"
               >
                 <GithubIcon size={14} />
                 <span>{repo.label}</span>
@@ -681,11 +733,16 @@ const ProjectCard = ({
 };
 
 const Projects = () => {
+  const isMobile = useIsMobile();
+
   return (
-    <section id="projects" className="py-32 px-6 relative scroll-mt-20">
+    <section
+      id="projects"
+      className="py-20 sm:py-28 md:py-32 px-4 sm:px-6 relative overflow-x-clip scroll-mt-20"
+    >
       <div className="max-w-6xl mx-auto">
         <motion.div
-          className="mb-20 text-center md:text-left"
+          className="mb-12 sm:mb-16 md:mb-20 text-center md:text-left"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
@@ -694,10 +751,10 @@ const Projects = () => {
           <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400 mb-3">
             Selected Portfolio
           </p>
-          <h2 className="text-4xl md:text-5xl font-bold font-[family-name:var(--font-outfit)] mb-4">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-[family-name:var(--font-outfit)] mb-4">
             Featured <span className="text-indigo-400">Work</span>
           </h2>
-          <p className="text-gray-400 max-w-xl mx-auto md:mx-0 text-lg">
+          <p className="text-gray-400 max-w-xl mx-auto md:mx-0 text-base sm:text-lg">
             A selection of recent projects showcasing my work across full-stack
             web platforms, AI integrations, and interface design.
           </p>
@@ -705,7 +762,12 @@ const Projects = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12">
           {PROJECTS.map((project, index) => (
-            <ProjectCard key={project.id} project={project} index={index} />
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              isMobile={isMobile}
+            />
           ))}
         </div>
       </div>
@@ -744,7 +806,7 @@ const Contact = () => {
     <section
       ref={contactRef}
       id="contact"
-      className="py-32 px-6 relative overflow-hidden scroll-mt-20"
+      className="py-20 sm:py-28 md:py-32 px-4 sm:px-6 relative overflow-hidden scroll-mt-20"
     >
       <motion.div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-96 bg-indigo-600/15 rounded-full blur-[110px] pointer-events-none"
@@ -761,29 +823,29 @@ const Contact = () => {
             opacity: cardOpacity,
             y: cardY,
           }}
-          className="p-10 md:p-16 rounded-[3rem] border border-white/10 bg-white/5 backdrop-blur-xl"
+          className="p-6 sm:p-10 md:p-16 rounded-3xl sm:rounded-[3rem] border border-white/10 bg-white/5 backdrop-blur-xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-widest text-purple-300 mb-4">
+          <p className="text-xs font-semibold uppercase tracking-widest text-purple-300 mb-3 sm:mb-4">
             Get In Touch
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold font-[family-name:var(--font-outfit)] text-white mb-6 tracking-tight">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold font-[family-name:var(--font-outfit)] text-white mb-5 sm:mb-6 tracking-tight">
             Let&apos;s build something{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
               extraordinary.
             </span>
           </h2>
-          <p className="text-lg text-gray-400 mb-10 max-w-xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-gray-400 mb-8 sm:mb-10 max-w-xl mx-auto leading-relaxed">
             I&apos;m currently available for freelance projects and software
             engineering opportunities. If you have an idea you&apos;d like to
             bring to life, I&apos;d love to hear from you.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
             <motion.a
               href={`mailto:${CONTACT_EMAIL}`}
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.96 }}
-              className="inline-flex items-center gap-3 px-8 py-4 bg-white text-gray-950 rounded-full font-bold text-base hover:bg-gray-200 transition-colors shadow-[0_0_40px_rgba(255,255,255,0.25)] hover:shadow-[0_0_60px_rgba(255,255,255,0.45)]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-3.5 sm:px-8 sm:py-4 bg-white text-gray-950 rounded-full font-bold text-base hover:bg-gray-200 transition-colors shadow-[0_0_40px_rgba(255,255,255,0.25)] hover:shadow-[0_0_60px_rgba(255,255,255,0.45)]"
             >
               <Mail size={20} />
               Say Hello
@@ -794,7 +856,7 @@ const Contact = () => {
               onClick={handleCopyEmail}
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center gap-2.5 px-6 py-4 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:bg-white/10 hover:text-white text-sm font-medium transition-colors cursor-pointer"
+              className="w-full sm:w-auto max-w-full inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3.5 sm:py-4 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:bg-white/10 hover:text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {copied ? (
@@ -814,9 +876,9 @@ const Contact = () => {
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="inline-flex items-center gap-2"
+                    className="inline-flex items-center gap-2 break-all sm:break-normal"
                   >
-                    <Copy size={16} />
+                    <Copy size={16} className="shrink-0" />
                     {CONTACT_EMAIL}
                   </motion.span>
                 )}
@@ -872,7 +934,7 @@ const Footer = () => {
 
 export default function PortfolioApp() {
   return (
-    <div className="relative min-h-screen bg-[#030712] text-gray-200 font-[family-name:var(--font-inter)] selection:bg-indigo-500/30 selection:text-indigo-200 flex flex-col scroll-smooth">
+    <div className="relative min-h-screen bg-[#030712] text-gray-200 font-[family-name:var(--font-inter)] selection:bg-indigo-500/30 selection:text-indigo-200 flex flex-col scroll-smooth overflow-x-clip">
       <FluidBackground />
       <Scroll3DObject />
       <ScrollProgress />

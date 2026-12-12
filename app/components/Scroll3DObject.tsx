@@ -178,8 +178,8 @@ export default function Scroll3DObject() {
       const centerY =
         height * (0.48 + Math.sin(smoothScroll * Math.PI * 2) * 0.1);
 
-      const radius = isDesktop ? 135 : 92;
-      const fov = isDesktop ? 620 : 460;
+      const radius = isDesktop ? 135 : 78;
+      const fov = isDesktop ? 620 : 440;
       const cameraZ = 480 - Math.sin(smoothScroll * Math.PI) * 90;
 
       const rx =
@@ -346,7 +346,7 @@ export default function Scroll3DObject() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 w-full h-full pointer-events-none z-[1] opacity-55"
+      className="fixed inset-0 w-full h-full pointer-events-none z-[1] opacity-35 md:opacity-55"
     />
   );
 }

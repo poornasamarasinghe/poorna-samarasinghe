@@ -543,16 +543,18 @@ export default function FluidBackground() {
         : { width: min, height: max };
     };
 
-    const resizeCanvas = (): boolean => {
+    const resizeCanvas = (): 'none' | 'minor' | 'major' => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       const width = Math.max(1, Math.floor(window.innerWidth * dpr));
       const height = Math.max(1, Math.floor(window.innerHeight * dpr));
       if (canvas.width !== width || canvas.height !== height) {
+        const widthChanged = Math.abs(canvas.width - width) > 2;
+        const bigHeightChange = Math.abs(canvas.height - height) > 160;
         canvas.width = width;
         canvas.height = height;
-        return true;
+        return widthChanged || bigHeightChange ? 'major' : 'minor';
       }
-      return false;
+      return 'none';
     };
 
     resizeCanvas();
@@ -726,8 +728,11 @@ export default function FluidBackground() {
       };
     };
 
+    const getDyeResolution = () =>
+      window.innerWidth < 768 ? 512 : SIM_CONFIG.DYE_RESOLUTION;
+
     const simRes = getResolution(SIM_CONFIG.SIM_RESOLUTION);
-    const dyeRes = getResolution(SIM_CONFIG.DYE_RESOLUTION);
+    const dyeRes = getResolution(getDyeResolution());
 
     let dye = createDoubleFBO(dyeRes.width, dyeRes.height, filtering);
     let velocity = createDoubleFBO(simRes.width, simRes.height, filtering);
@@ -737,7 +742,7 @@ export default function FluidBackground() {
 
     const initFramebuffers = () => {
       const nextSim = getResolution(SIM_CONFIG.SIM_RESOLUTION);
-      const nextDye = getResolution(SIM_CONFIG.DYE_RESOLUTION);
+      const nextDye = getResolution(getDyeResolution());
       dye = createDoubleFBO(nextDye.width, nextDye.height, filtering);
       velocity = createDoubleFBO(nextSim.width, nextSim.height, filtering);
       divergence = createFBO(nextSim.width, nextSim.height, gl.NEAREST);
@@ -832,6 +837,19 @@ export default function FluidBackground() {
       updatePointer(e.clientX, e.clientY);
     };
 
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 0) return;
+      const touch = e.touches[0];
+      const x = touch.clientX / Math.max(1, window.innerWidth);
+      const y = 1 - touch.clientY / Math.max(1, window.innerHeight);
+      pointer.texcoordX = x;
+      pointer.texcoordY = y;
+      pointer.prevTexcoordX = x;
+      pointer.prevTexcoordY = y;
+      pointer.moved = false;
+      pointer.color = pickPaletteColor();
+    };
+
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length === 0) return;
       const touch = e.touches[0];
@@ -850,7 +868,7 @@ export default function FluidBackground() {
     };
 
     const onResize = () => {
-      if (resizeCanvas()) {
+      if (resizeCanvas() === 'major') {
         initFramebuffers();
       }
     };
@@ -1007,6 +1025,7 @@ export default function FluidBackground() {
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('resize', onResize);
@@ -1017,6 +1036,7 @@ export default function FluidBackground() {
       window.cancelAnimationFrame(rafId);
       window.clearInterval(ambientInterval);
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('resize', onResize);
